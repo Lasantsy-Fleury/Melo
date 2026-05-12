@@ -1,0 +1,32 @@
+# Node
+**/node_modules/
+
+# Builds
+**/dist/
+**/dist-ssr/
+
+# Env files
+**/.env
+**/.env.*
+
+# Backend outputs
+outputs/
+uploads/
+temp/
+midi_outputs/
+
+# Audio assets
+soundfonts/
+
+# Logs
+**/*.log
+
+# OS files
+.DS_Store
+
+# Python
+**/__pycache__/
+**/*.pyc
+
+# Local test assets
+*.mid

@@ -14,7 +14,7 @@ const Header = ({ activeTab, tabs, onTabChange, healthStatus }: HeaderProps) => 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-sm uppercase tracking-[0.25em] text-white/70">
-            Studio Musical
+            Melo
           </p>
           <h1 className="mt-3 text-3xl font-semibold leading-tight sm:text-4xl">
             Un studio intelligent pour transformer notes, sequences, et MIDI.
