@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  body {
+    @apply min-h-screen bg-slate-950 text-white antialiased;
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    font-family: inherit;
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply rounded-3xl border border-white/15 bg-white/10 shadow-xl shadow-black/10 backdrop-blur;
+  }
+}
