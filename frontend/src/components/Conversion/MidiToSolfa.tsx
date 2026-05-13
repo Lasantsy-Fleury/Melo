@@ -1,15 +1,19 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { midiToSolfa } from '../../services/conversionApi'
 import { useApi } from '../../hooks/useApi'
 import { useToast } from '../../hooks/useToast'
 import type { MidiFileEntry } from '../../types/api.types'
+import { addConversionHistory } from '../../utils/history'
 
 interface MidiToSolfaProps {
   disabled?: boolean
   midiFiles: MidiFileEntry[]
+  prefill?: {
+    filename: string
+  }
 }
 
-const MidiToSolfa = ({ disabled = false, midiFiles }: MidiToSolfaProps) => {
+const MidiToSolfa = ({ disabled = false, midiFiles, prefill }: MidiToSolfaProps) => {
   const [selected, setSelected] = useState('')
   const [customFilename, setCustomFilename] = useState('')
   const [result, setResult] = useState('')
@@ -17,6 +21,12 @@ const MidiToSolfa = ({ disabled = false, midiFiles }: MidiToSolfaProps) => {
   const { notifyError, notifySuccess } = useToast()
 
   const hasList = midiFiles.length > 0
+
+  useEffect(() => {
+    if (!prefill) return
+    setSelected(prefill.filename)
+    setCustomFilename('')
+  }, [prefill])
 
   const handleConvert = async () => {
     const filename = selected === 'custom' ? customFilename.trim() : selected
@@ -33,6 +43,13 @@ const MidiToSolfa = ({ disabled = false, midiFiles }: MidiToSolfaProps) => {
 
     if (response.success) {
       setResult(response.solfa_sequence)
+      addConversionHistory({
+        id: crypto.randomUUID(),
+        type: 'midi-to-solfa',
+        input: filename,
+        output: response.solfa_sequence,
+        createdAt: new Date().toISOString(),
+      })
       notifySuccess('Conversion MIDI terminee.')
     }
   }

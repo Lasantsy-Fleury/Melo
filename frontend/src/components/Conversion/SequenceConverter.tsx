@@ -1,19 +1,30 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { convertSequence } from '../../services/conversionApi'
 import { useApi } from '../../hooks/useApi'
 import { useToast } from '../../hooks/useToast'
 import type { Direction } from '../../types/api.types'
+import { addConversionHistory } from '../../utils/history'
 
 interface SequenceConverterProps {
   disabled?: boolean
+  prefill?: {
+    sequence: string
+    direction: Direction
+  }
 }
 
-const SequenceConverter = ({ disabled = false }: SequenceConverterProps) => {
+const SequenceConverter = ({ disabled = false, prefill }: SequenceConverterProps) => {
   const [sequence, setSequence] = useState('')
   const [direction, setDirection] = useState<Direction>('to_solfege')
   const [result, setResult] = useState('')
   const { execute, loading, error } = useApi(convertSequence)
   const { notifyError, notifySuccess } = useToast()
+
+  useEffect(() => {
+    if (!prefill) return
+    setSequence(prefill.sequence)
+    setDirection(prefill.direction)
+  }, [prefill])
 
   const handleConvert = async () => {
     if (!sequence.trim()) {
@@ -28,6 +39,14 @@ const SequenceConverter = ({ disabled = false }: SequenceConverterProps) => {
     }
 
     setResult(response.converted)
+    addConversionHistory({
+      id: crypto.randomUUID(),
+      type: 'sequence',
+      input: sequence.trim(),
+      output: response.converted,
+      direction,
+      createdAt: new Date().toISOString(),
+    })
     notifySuccess('Sequence convertie.')
   }
 

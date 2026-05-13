@@ -5,12 +5,19 @@ import { useFileUpload } from '../../hooks/useFileUpload'
 import { useToast } from '../../hooks/useToast'
 import { formatBytes } from '../../utils/formatters'
 import { buildDownloadUrl } from '../../services/uploadApi'
+import type { UploadedFileEntry } from '../../types/api.types'
 
 interface FileUploadProps {
   disabled?: boolean
+  onUploadComplete?: (entry: UploadedFileEntry) => void
+  onRemove?: (filename: string) => void
 }
 
-const FileUpload = ({ disabled = false }: FileUploadProps) => {
+const FileUpload = ({
+  disabled = false,
+  onUploadComplete,
+  onRemove,
+}: FileUploadProps) => {
   const {
     selectedFile,
     isUploading,
@@ -34,6 +41,7 @@ const FileUpload = ({ disabled = false }: FileUploadProps) => {
       notifyError(error ?? 'Upload impossible.')
       return
     }
+    onUploadComplete?.(entry)
     notifySuccess('Fichier uploade.')
   }
 
@@ -117,7 +125,10 @@ const FileUpload = ({ disabled = false }: FileUploadProps) => {
                   </a>
                   <button
                     type="button"
-                    onClick={() => removeFile(file.filename)}
+                    onClick={() => {
+                      removeFile(file.filename)
+                      onRemove?.(file.filename)
+                    }}
                     className="rounded-full border border-white/30 px-3 py-1 text-xs font-semibold text-white/80 transition hover:border-white/60 hover:bg-white/10"
                   >
                     Supprimer

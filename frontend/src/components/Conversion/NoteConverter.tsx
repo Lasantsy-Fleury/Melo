@@ -1,19 +1,30 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { convertNote } from '../../services/conversionApi'
 import { useApi } from '../../hooks/useApi'
 import { useToast } from '../../hooks/useToast'
 import type { Direction } from '../../types/api.types'
+import { addConversionHistory } from '../../utils/history'
 
 interface NoteConverterProps {
   disabled?: boolean
+  prefill?: {
+    note: string
+    direction: Direction
+  }
 }
 
-const NoteConverter = ({ disabled = false }: NoteConverterProps) => {
+const NoteConverter = ({ disabled = false, prefill }: NoteConverterProps) => {
   const [note, setNote] = useState('')
   const [direction, setDirection] = useState<Direction>('to_solfege')
   const [result, setResult] = useState('')
   const { execute, loading, error } = useApi(convertNote)
   const { notifyError, notifySuccess } = useToast()
+
+  useEffect(() => {
+    if (!prefill) return
+    setNote(prefill.note)
+    setDirection(prefill.direction)
+  }, [prefill])
 
   const handleConvert = async () => {
     if (!note.trim()) {
@@ -28,6 +39,14 @@ const NoteConverter = ({ disabled = false }: NoteConverterProps) => {
     }
 
     setResult(response.converted)
+    addConversionHistory({
+      id: crypto.randomUUID(),
+      type: 'note',
+      input: note.trim(),
+      output: response.converted,
+      direction,
+      createdAt: new Date().toISOString(),
+    })
     notifySuccess('Conversion terminee.')
   }
 

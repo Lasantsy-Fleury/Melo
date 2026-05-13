@@ -1,21 +1,32 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { solfaToMidi } from '../../services/conversionApi'
 import { useApi } from '../../hooks/useApi'
 import { useToast } from '../../hooks/useToast'
 import { API_URL, DEFAULT_TEMPO, MAX_TEMPO, MIN_TEMPO } from '../../utils/constants'
 import type { MidiFileEntry } from '../../types/api.types'
+import { addConversionHistory } from '../../utils/history'
 
 interface SolfaToMidiProps {
   disabled?: boolean
   onGenerated: (entry: MidiFileEntry) => void
+  prefill?: {
+    sequence: string
+    tempo: number
+  }
 }
 
-const SolfaToMidi = ({ disabled = false, onGenerated }: SolfaToMidiProps) => {
+const SolfaToMidi = ({ disabled = false, onGenerated, prefill }: SolfaToMidiProps) => {
   const [sequence, setSequence] = useState('')
   const [tempo, setTempo] = useState(DEFAULT_TEMPO)
   const [lastFilename, setLastFilename] = useState<string | null>(null)
   const { execute, loading, error } = useApi(solfaToMidi)
   const { notifyError } = useToast()
+
+  useEffect(() => {
+    if (!prefill) return
+    setSequence(prefill.sequence)
+    setTempo(prefill.tempo)
+  }, [prefill])
 
   const handleGenerate = async () => {
     if (!sequence.trim()) {
@@ -37,6 +48,13 @@ const SolfaToMidi = ({ disabled = false, onGenerated }: SolfaToMidiProps) => {
       onGenerated({
         filename: response.filename,
         downloadUrl,
+        createdAt: new Date().toISOString(),
+      })
+      addConversionHistory({
+        id: crypto.randomUUID(),
+        type: 'solfa-to-midi',
+        input: sequence.trim(),
+        output: response.filename,
         createdAt: new Date().toISOString(),
       })
     }

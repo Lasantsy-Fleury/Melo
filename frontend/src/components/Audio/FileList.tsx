@@ -4,9 +4,11 @@ import type { MidiFileEntry } from '../../types/api.types'
 interface FileListProps {
   files: MidiFileEntry[]
   onRemove: (filename: string) => void
+  onSelect?: (filename: string) => void
+  selectedFilename?: string | null
 }
 
-const FileList = ({ files, onRemove }: FileListProps) => {
+const FileList = ({ files, onRemove, onSelect, selectedFilename }: FileListProps) => {
   if (files.length === 0) {
     return (
       <div className="glass-card p-6 text-sm text-white/60">
@@ -25,12 +27,19 @@ const FileList = ({ files, onRemove }: FileListProps) => {
             className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-sm"
           >
             <div className="flex items-start justify-between gap-3">
-              <div>
+              <button
+                type="button"
+                onClick={() => onSelect?.(file.filename)}
+                className="text-left"
+              >
                 <p className="font-semibold text-white">{file.filename}</p>
                 <p className="text-xs text-white/60">
                   {new Date(file.createdAt).toLocaleString()}
                 </p>
-              </div>
+                {selectedFilename === file.filename && (
+                  <p className="mt-1 text-xs text-emerald-200">Selectionne</p>
+                )}
+              </button>
               <button
                 type="button"
                 onClick={() => onRemove(file.filename)}

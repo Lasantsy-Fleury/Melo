@@ -11,13 +11,19 @@
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.0",
+    "@tonejs/midi": "^2.0.28",
     "axios": "^1.16.0",
     "framer-motion": "^12.38.0",
+    "lucide-react": "^0.539.0",
+    "midi-visualizer": "^1.0.1",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "react-dropzone": "^14.4.1",
+    "react-hook-form": "^7.60.0",
     "react-hot-toast": "^2.6.0",
-    "tailwindcss": "^4.3.0"
+    "react-router-dom": "^7.15.0",
+    "tailwindcss": "^4.3.0",
+    "wavesurfer.js": "^7.10.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
